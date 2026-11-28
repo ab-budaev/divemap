@@ -34,15 +34,45 @@ body {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 3rem;
+  width: 18rem;
   display: flex;
   flex-direction: column;
   background: #fff;
   box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
 }
 
-.sidebar--expanded {
-  width: 12rem;
+.sidebar-search {
+  padding: 0.75rem 1rem 0.5rem;
+}
+
+.sidebar-search-form {
+  display: flex;
+}
+
+.sidebar-search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #d9d9d9;
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  font: inherit;
+}
+
+.sidebar-search-form button {
+  display: flex;
+  align-items: center;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #1677ff;
+  border-radius: 0 4px 4px 0;
+  background: #1677ff;
+  color: #fff;
+  cursor: pointer;
+}
+
+.sidebar-search-form button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .sidebar-list {
@@ -55,10 +85,10 @@ body {
 .sidebar-list button {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.75rem;
   width: 100%;
-  padding: 0.75rem 0;
+  padding: 0.75rem 1rem;
   border: none;
   background: none;
   cursor: pointer;
@@ -68,31 +98,8 @@ body {
   background: #f0f0f0;
 }
 
-.sidebar--expanded .sidebar-list button {
-  justify-content: flex-start;
-  padding: 0.75rem 1rem;
-}
-
 .sidebar-label {
-  display: none;
   white-space: nowrap;
-}
-
-.sidebar--expanded .sidebar-label {
-  display: inline;
-}
-
-.sidebar-toggle {
-  align-self: center;
-  margin-bottom: 0.5rem;
-  width: 2rem;
-  height: 2rem;
-  border: none;
-  background: none;
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
-  color: #666;
 }
 
 .map-panel {
@@ -300,4 +307,36 @@ body {
 .map-marker--draft {
   background: #ff7a45;
   cursor: default;
+}
+
+.search-message {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.search-message--error {
+  color: #d4380d;
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results button {
+  padding: 0.5rem;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.search-results button:hover {
+  background: #f0f0f0;
 }

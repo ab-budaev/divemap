@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { loadYMaps, type YMaps } from './ymaps'
 import { createSpot, fetchSpots, type Spot } from '../../api/spots'
 import { FALLBACK_LOCATION, GEOLOCATION_TIMEOUT_MS, GEOLOCATION_ZOOM, requestPosition } from './geolocation'
+import { SEARCH_POINT_ZOOM, zoomFromBounds, type SearchResult } from './geocoder'
 import { SpotPanel } from './SpotPanel'
 import { CreateSpotModal, type SpotDraft } from './CreateSpotModal'
 import { Sidebar } from '../menu/Sidebar'
@@ -77,6 +78,15 @@ function MapView({ maps }: { maps: YMaps }) {
       lng: draft.coordinates[0],
     })
   }
+
+  const handleSearchSelect = (result: SearchResult) => {
+    setCreateDraft(null)
+    setPanel(null)
+    setLocation({
+      center: result.coordinates,
+      zoom: result.bounds ? zoomFromBounds(result.bounds) : SEARCH_POINT_ZOOM,
+    })
+  }
   const { YMap, YMapDefaultSchemeLayer, YMapDefaultFeaturesLayer, YMapListener, YMapControls, YMapMarker, YMapZoomControl } =
     maps
 
@@ -119,6 +129,7 @@ function MapView({ maps }: { maps: YMaps }) {
           setCreateDraft(null)
           setPanel({ kind: 'section', section })
         }}
+        onSearchSelect={handleSearchSelect}
       />
       {isError && (
         <div className="map-error" role="alert">
