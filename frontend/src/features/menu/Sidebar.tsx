@@ -1,16 +1,16 @@
-import { useState } from 'react'
-
 import { sectionList, sections, type SectionId } from './sections'
+import { SearchBox } from '../map/SearchBox'
+import type { SearchResult } from '../map/geocoder'
 
 interface SidebarProps {
   onSelect: (section: SectionId) => void
+  onSearchSelect: (result: SearchResult) => void
 }
 
-export function Sidebar({ onSelect }: SidebarProps) {
-  const [expanded, setExpanded] = useState(false)
-
+export function Sidebar({ onSelect, onSearchSelect }: SidebarProps) {
   return (
-    <nav className={expanded ? 'sidebar sidebar--expanded' : 'sidebar'}>
+    <nav className="sidebar">
+      <SearchBox onSearchSelect={onSearchSelect} />
       <ul className="sidebar-list">
         {sectionList.map((id) => {
           const { title, icon: Icon } = sections[id]
@@ -24,15 +24,6 @@ export function Sidebar({ onSelect }: SidebarProps) {
           )
         })}
       </ul>
-      <button
-        type="button"
-        className="sidebar-toggle"
-        aria-label={expanded ? 'Свернуть меню' : 'Развернуть меню'}
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
-        {expanded ? '←' : '→'}
-      </button>
     </nav>
   )
 }
