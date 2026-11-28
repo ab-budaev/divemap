@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { loadYMaps, type YMaps } from './ymaps'
 import { createSpot, fetchSpots, type Spot } from '../../api/spots'
+import { FALLBACK_LOCATION, GEOLOCATION_TIMEOUT_MS, GEOLOCATION_ZOOM, requestPosition } from './geolocation'
 import { SpotPanel } from './SpotPanel'
 import { CreateSpotModal, type SpotDraft } from './CreateSpotModal'
 import { Sidebar } from '../menu/Sidebar'
@@ -11,7 +12,7 @@ import type { SectionId } from '../menu/sections'
 
 type PanelState = { kind: 'spot'; spot: Spot } | { kind: 'section'; section: SectionId } | null
 
-const INITIAL_LOCATION = { center: [45, 40] as [number, number], zoom: 3 }
+type MapLocation = { center: [number, number]; zoom: number }
 
 export default function MapScreen() {
   const [maps, setMaps] = useState<YMaps | null>(null)
@@ -43,6 +44,7 @@ export default function MapScreen() {
 }
 
 function MapView({ maps }: { maps: YMaps }) {
+  const [location, setLocation] = useState<MapLocation>(FALLBACK_LOCATION)
   const [panel, setPanel] = useState<PanelState>(null)
   const [createDraft, setCreateDraft] = useState<{ coordinates: [number, number] } | null>(null)
   const queryClient = useQueryClient()
@@ -54,6 +56,18 @@ function MapView({ maps }: { maps: YMaps }) {
       setCreateDraft(null)
     },
   })
+
+  useEffect(() => {
+    let cancelled = false
+    void requestPosition(GEOLOCATION_TIMEOUT_MS).then((position) => {
+      if (!cancelled && position) {
+        setLocation({ center: position, zoom: GEOLOCATION_ZOOM })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const handleCreateSubmit = (draft: SpotDraft) => {
     createSpotMutation.mutate({
@@ -68,7 +82,7 @@ function MapView({ maps }: { maps: YMaps }) {
 
   return (
     <div className="map-screen">
-      <YMap location={INITIAL_LOCATION}>
+      <YMap location={location}>
         <YMapDefaultSchemeLayer />
         <YMapDefaultFeaturesLayer />
         <YMapListener
