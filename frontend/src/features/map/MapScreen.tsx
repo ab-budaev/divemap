@@ -46,6 +46,7 @@ export default function MapScreen() {
 
 function MapView({ maps }: { maps: YMaps }) {
   const [location, setLocation] = useState<MapLocation>(FALLBACK_LOCATION)
+  const [userPosition, setUserPosition] = useState<[number, number] | null>(null)
   const [panel, setPanel] = useState<PanelState>(null)
   const [createDraft, setCreateDraft] = useState<{ coordinates: [number, number] } | null>(null)
   const queryClient = useQueryClient()
@@ -63,6 +64,7 @@ function MapView({ maps }: { maps: YMaps }) {
     void requestPosition(GEOLOCATION_TIMEOUT_MS).then((position) => {
       if (!cancelled && position) {
         setLocation({ center: position, zoom: GEOLOCATION_ZOOM })
+        setUserPosition(position)
       }
     })
     return () => {
@@ -92,7 +94,15 @@ function MapView({ maps }: { maps: YMaps }) {
 
   return (
     <div className="map-screen">
-      <YMap location={location}>
+      <Sidebar
+        onSelect={(section) => {
+          setCreateDraft(null)
+          setPanel({ kind: 'section', section })
+        }}
+        onSearchSelect={handleSearchSelect}
+      />
+      <div className="map-container">
+        <YMap location={location}>
         <YMapDefaultSchemeLayer />
         <YMapDefaultFeaturesLayer />
         <YMapListener
@@ -123,14 +133,13 @@ function MapView({ maps }: { maps: YMaps }) {
             <div className="map-marker map-marker--draft" />
           </YMapMarker>
         )}
+        {userPosition && (
+          <YMapMarker coordinates={userPosition}>
+            <div className="map-marker map-marker--location" />
+          </YMapMarker>
+        )}
       </YMap>
-      <Sidebar
-        onSelect={(section) => {
-          setCreateDraft(null)
-          setPanel({ kind: 'section', section })
-        }}
-        onSearchSelect={handleSearchSelect}
-      />
+      </div>
       {isError && (
         <div className="map-error" role="alert">
           <span>Не удалось загрузить места погружений.</span>
