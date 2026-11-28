@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { geocode, type SearchResult } from './geocoder'
 import { parseCoordinates } from './coordinates'
-import { SearchIcon } from '../menu/icons'
 
 type SearchState =
   | { kind: 'idle' }
@@ -18,6 +17,23 @@ interface SearchBoxProps {
 export function SearchBox({ onSearchSelect }: SearchBoxProps) {
   const [query, setQuery] = useState('')
   const [state, setState] = useState<SearchState>({ kind: 'idle' })
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+        return
+      }
+      const target = event.target as HTMLElement
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        return
+      }
+      event.preventDefault()
+      inputRef.current?.focus()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -52,16 +68,22 @@ export function SearchBox({ onSearchSelect }: SearchBoxProps) {
           void handleSubmit(event)
         }}
       >
-        <input
-          type="search"
-          value={query}
-          placeholder="Место или координаты"
-          aria-label="Поиск места"
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <button type="submit" disabled={!query.trim() || state.kind === 'loading'} title="Найти" aria-label="Найти">
-          <SearchIcon />
-        </button>
+        <div className="sidebar-search-field">
+          <input
+            type="search"
+            ref={inputRef}
+            autoFocus
+            value={query}
+            placeholder="Найти место"
+            aria-label="Поиск места"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          {query === '' && (
+            <kbd className="search-hotkey" aria-hidden="true">
+              /
+            </kbd>
+          )}
+        </div>
       </form>
       {state.kind === 'loading' && <p className="search-message">Ищем…</p>}
       {state.kind === 'empty' && <p className="search-message">Ничего не найдено</p>}
