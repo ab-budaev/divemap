@@ -11,6 +11,8 @@ import type { SectionId } from '../menu/sections'
 
 type PanelState = { kind: 'spot'; spot: Spot } | { kind: 'section'; section: SectionId } | null
 
+const INITIAL_LOCATION = { center: [45, 40] as [number, number], zoom: 3 }
+
 export default function MapScreen() {
   const [maps, setMaps] = useState<YMaps | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -66,7 +68,7 @@ function MapView({ maps }: { maps: YMaps }) {
 
   return (
     <div className="map-screen">
-      <YMap location={{ center: [45, 40], zoom: 3 }}>
+      <YMap location={INITIAL_LOCATION}>
         <YMapDefaultSchemeLayer />
         <YMapDefaultFeaturesLayer />
         <YMapListener
