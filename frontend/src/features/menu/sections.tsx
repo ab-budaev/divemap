@@ -12,9 +12,9 @@ export interface Section {
 }
 
 export const sections: Record<SectionId, Section> = {
-  places: { title: 'Мои места', icon: MapPinIcon, component: MyPlacesSection },
-  gear: { title: 'Мое снаряжение', icon: TankIcon, component: GearSection },
+  places: { title: 'Места', icon: MapPinIcon, component: MyPlacesSection },
+  gear: { title: 'Снаряжение', icon: TankIcon, component: GearSection },
   settings: { title: 'Настройки', icon: SlidersIcon, component: SettingsSection },
 }
 
-export const sectionList: SectionId[] = ['places', 'gear', 'settings']
+export const sectionList: SectionId[] = ['places', 'gear']

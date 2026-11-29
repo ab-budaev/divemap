@@ -48,6 +48,7 @@ function MapView({ maps }: { maps: YMaps }) {
   const [location, setLocation] = useState<MapLocation>(FALLBACK_LOCATION)
   const [userPosition, setUserPosition] = useState<[number, number] | null>(null)
   const [panel, setPanel] = useState<PanelState>(null)
+  const [menuCollapsed, setMenuCollapsed] = useState(false)
   const [createDraft, setCreateDraft] = useState<{ coordinates: [number, number] } | null>(null)
   const queryClient = useQueryClient()
   const { data: spots, isError, refetch } = useQuery({ queryKey: ['spots'], queryFn: fetchSpots })
@@ -100,6 +101,10 @@ function MapView({ maps }: { maps: YMaps }) {
           setPanel({ kind: 'section', section })
         }}
         onSearchSelect={handleSearchSelect}
+        onToggle={() => setMenuCollapsed((value) => !value)}
+        collapsed={menuCollapsed}
+        counts={{ places: spots?.length ?? 0, gear: 0 }}
+        activeSection={panel?.kind === 'section' ? panel.section : 'places'}
       />
       <div className="map-container">
         <YMap location={location}>
